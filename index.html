@@ -1,0 +1,53 @@
+<!DOCTYPE html> 
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device=width, initial-scale=1.0">
+    <title>Gestionnaire de tâches</title>
+    <link rel="stylesheet" href="css/style.css"> 
+</head>
+<body>
+    <h1>Gestionnaire de tâches</h1>
+    <p>Organisez vos tâches simplement et efficacement.</p>
+    <div class="task-form">
+        <input type="text" id="taskInput" placeholder="Écris une nouvelle tâche...">
+        <button id="addTaskBtn">Ajouter</button>
+    </div>
+    <div class="task-options">
+        <select id="taskCategory">
+            <option value="">Choisir une catétogorie</option>
+            <option value="Travail">Travail</option>
+            <option value="Personnel">Personnel</option>
+            <option value="Études">Études</option>
+        </select>
+
+        <select id="taskPriority">
+            <option value="basse">Priorité basse</option>
+            <option value="moyenne" selected>Priorité moyenne</option>
+            <option value="haute">Priorité haute</option>
+        </select>
+
+        <input type="date" id="taskDate">
+    </div>
+    <div class="search-box">
+        <input type="search" id="searchInput" placeholder="Rechercher une tâche">
+    </div>
+    <div class="filter-box">
+        <select id="taskFilter">
+            <option value="all">Toutes les tâches</option>
+            <option value="pending">Tâches à faire</option>
+            <option value="completed">Tâches terminées</option>
+        </select>
+    </div>
+    <div class="task-container">
+        <ul id="taskList">
+        </ul>
+    </div>
+    <div class="task-stats">
+        <p>Total des tâches : <span id="totalTasks">0</span></p>
+        <P>Tâches terminées : <span id="completedTasks">0</span></P>
+        <p>Tâches restantes : <span id="remainingTasks">0</span></p>
+    </div>
+    <script src="js/script.js"></script>
+</body>
+</html> 
