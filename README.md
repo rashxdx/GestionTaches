@@ -1,11 +1,11 @@
 Gestionnaire de tâches
 
-Application web de gestion de tâches développée dans le cadre de mon stage afin de mettre en pratique les technologies du développement web.
+Application web de gestion de tâches réalisée dans le cadre de mon stage en développement web. Ce projet permet de mettre en pratique les technologies HTML, CSS, JavaScript, PHP et MySQL.
 
 Fonctionnalités
 
 * Ajouter une tâche.
-* Modifier une tâche.
+* Modifier le titre, la catégorie, la priorité et la date limite d’une tâche.
 * Supprimer une tâche.
 * Marquer une tâche comme terminée ou à refaire.
 * Consulter les tâches enregistrées.
@@ -49,7 +49,7 @@ Installation et lancement
 
 1. Installer XAMPP
 
-Télécharger et installer XAMPP sur votre ordinateur.
+Télécharger et installer XAMPP afin de disposer d’un serveur Apache et d’un serveur MySQL ou MariaDB.
 
 2. Copier le projet
 
@@ -57,41 +57,46 @@ Placer le dossier GestionTaches dans le répertoire htdocs de XAMPP.
 
 3. Démarrer les services
 
-Ouvrir le panneau de contrôle XAMPP et démarrer Apache et MySQL.
+Ouvrir le panneau de contrôle XAMPP et démarrer les services Apache et MySQL.
 
 4. Créer la base de données
 
-* Ouvrir phpMyAdmin à l’adresse http://localhost/phpmyadmin.
-* Aller dans l’onglet Importer.
+* Ouvrir phpMyAdmin à l’adresse : http://localhost/phpmyadmin.
+* Accéder à l’onglet Importer.
 * Sélectionner le fichier database.sql.
 * Lancer l’importation.
 
-Ce fichier crée la base de données gestion_taches et la table taches.
+Le fichier crée la base de données gestion_taches ainsi que la table taches et ses colonnes.
 
-5. Configurer la connexion
+5. Configurer la connexion à la base de données
 
 * Copier le fichier api/db.example.php.
 * Renommer la copie en db.php.
-* Placer ce fichier dans le dossier api/.
-* Adapter les paramètres de connexion à MySQL selon votre installation locale.
+* Conserver ce fichier dans le dossier api/.
+* Adapter les paramètres de connexion selon la configuration locale de MySQL.
 
-Important : le fichier api/db.php contient les paramètres locaux de connexion et n’est pas destiné à être publié sur GitHub.
+Important : le fichier api/db.php contient les paramètres locaux de connexion. Il est exclu du dépôt GitHub pour protéger les informations de configuration.
 
 6. Lancer l’application
 
-Ouvrir le navigateur et accéder à :
+Ouvrir un navigateur et accéder à l’adresse :
 
 http://localhost/GestionTaches/
 
 Fonctionnement technique
 
-JavaScript utilise Fetch API pour communiquer avec les fichiers PHP de l’API.
+L’application utilise JavaScript et Fetch API pour communiquer avec une API développée en PHP.
 
-PHP traite les requêtes et utilise PDO pour communiquer avec la base de données MySQL.
+PHP traite les requêtes reçues et utilise PDO pour accéder à la base de données MySQL.
 
-Les opérations d’ajout, de modification, de suppression et de récupération des tâches sont effectuées à travers l’API.
+L’API permet d’effectuer les opérations suivantes :
 
-Les données sont enregistrées durablement dans MySQL.
+* Ajouter une tâche.
+* Récupérer les tâches.
+* Modifier une tâche.
+* Supprimer une tâche.
+
+Les données sont stockées durablement dans MySQL afin de rester disponibles après la fermeture du navigateur.
 
 Auteur
 

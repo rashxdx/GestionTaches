@@ -24,7 +24,7 @@ let tasks = [];
 
 async function apiRequest(url, method = 'GET', data = null) {
     const options = {
-        method,
+        method: method,
         headers: {}
     };
 
@@ -115,7 +115,7 @@ function displayTasks() {
             taskItem.classList.add('completed');
         }
 
-        // Informations principales
+        // Informations de la tâche
         const taskInfo = document.createElement('div');
         taskInfo.className = 'task-info';
 
@@ -154,7 +154,10 @@ function displayTasks() {
         const actions = document.createElement('div');
         actions.className = 'task-actions';
 
-        // Terminer / À refaire
+        // =====================================
+        // BOUTON TERMINER
+        // =====================================
+
         const completeBtn = document.createElement('button');
         completeBtn.className = 'complete-btn';
         completeBtn.textContent = isCompleted ? 'À refaire' : 'Terminer';
@@ -176,15 +179,45 @@ function displayTasks() {
             }
         });
 
-        // Modifier
+        // =====================================
+        // BOUTON MODIFIER
+        // =====================================
+
         const editBtn = document.createElement('button');
         editBtn.className = 'edit-btn';
         editBtn.textContent = 'Modifier';
 
         editBtn.addEventListener('click', async function() {
-            const newText = prompt('Modifier votre tâche :', task.titre);
+            const newText = prompt('Modifier le titre :', task.titre);
 
             if (newText === null || newText.trim() === '') {
+                return;
+            }
+
+            const newCategory = prompt(
+                'Catégorie (Travail, Personnel ou Études) :',
+                task.categorie
+            );
+
+            if (newCategory === null || newCategory.trim() === '') {
+                return;
+            }
+
+            const newPriority = prompt(
+                'Priorité (basse, moyenne ou haute) :',
+                task.priorite
+            );
+
+            if (newPriority === null || newPriority.trim() === '') {
+                return;
+            }
+
+            const newDate = prompt(
+                'Date limite (AAAA-MM-JJ) :',
+                task.date_limite
+            );
+
+            if (newDate === null || newDate.trim() === '') {
                 return;
             }
 
@@ -192,19 +225,25 @@ function displayTasks() {
                 await apiRequest('api/updateTask.php', 'POST', {
                     id: Number(task.id),
                     titre: newText.trim(),
-                    categorie: task.categorie,
-                    priorite: task.priorite,
-                    date_limite: task.date_limite,
+                    categorie: newCategory.trim(),
+                    priorite: newPriority.trim(),
+                    date_limite: newDate.trim(),
                     statut: Number(task.statut)
                 });
 
                 await loadTasks();
+
+                alert('Tâche modifiée avec succès !');
+
             } catch (error) {
                 alert(error.message);
             }
         });
 
-        // Supprimer
+        // =====================================
+        // BOUTON SUPPRIMER
+        // =====================================
+
         const deleteBtn = document.createElement('button');
         deleteBtn.className = 'delete-btn';
         deleteBtn.textContent = 'Supprimer';
@@ -220,6 +259,7 @@ function displayTasks() {
                 });
 
                 await loadTasks();
+
             } catch (error) {
                 alert(error.message);
             }
@@ -252,7 +292,7 @@ function updateStats() {
 }
 
 // =====================================
-// 6. AJOUT D'UNE TACHE
+// 6. AJOUTER UNE TACHE
 // =====================================
 
 addTaskBtn.addEventListener('click', async function() {
@@ -278,30 +318,31 @@ addTaskBtn.addEventListener('click', async function() {
 
     try {
         await apiRequest('api/addTask.php', 'POST', {
-            titre,
-            categorie,
-            priorite,
-            date_limite
+            titre: titre,
+            categorie: categorie,
+            priorite: priorite,
+            date_limite: date_limite
         });
 
         taskInput.value = '';
         taskDate.value = '';
 
         await loadTasks();
+
     } catch (error) {
-        alert(error.message);
+        alert('Erreur lors de l’ajout : ' + error.message);
     }
 });
 
 // =====================================
-// 7. RECHERCHE ET FILTRAGE
+// 7. RECHERCHE ET FILTRES
 // =====================================
 
 searchInput.addEventListener('input', displayTasks);
 taskFilter.addEventListener('change', displayTasks);
 
 // =====================================
-// 8. DEMARRAGE DE L'APPLICATION
+// 8. CHARGEMENT INITIAL
 // =====================================
 
 loadTasks();
