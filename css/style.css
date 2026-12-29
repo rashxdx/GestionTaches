@@ -1,3 +1,7 @@
+/* =====================================
+   1. BASE GENERALE
+===================================== */
+
 * {
     margin: 0;
     padding: 0;
@@ -5,130 +9,451 @@
 }
 
 body {
+    min-height: 100vh;
+    padding: 45px 20px;
+    background: #f1f5f9;
+    color: #1e293b;
     font-family: Arial, Helvetica, sans-serif;
-    background-color: #f4f6f9;
-    color: #333;
-    padding: 20px;
+    line-height: 1.6;
 }
 
 h1 {
     text-align: center;
-    color: #2563eb;
-    margin-bottom: 15px;
+    color: #1e40af;
+    font-size: 32px;
+    margin-bottom: 8px;
 }
 
-p {
+body > p {
     text-align: center;
-    color: #666;
-    margin-bottom: 20px;
+    color: #64748b;
+    margin-bottom: 30px;
+}
+
+/* =====================================
+   2. FORMULAIRE
+===================================== */
+
+.task-form,
+.task-options,
+.search-box,
+.filter-box,
+.task-container,
+.task-stats {
+    width: 100%;
+    max-width: 850px;
+    margin-left: auto;
+    margin-right: auto;
 }
 
 .task-form {
     display: flex;
-    justify-content: center;
-    gap: 10px;
-    margin-top: 20px;
+    gap: 12px;
+    margin-bottom: 15px;
+}
+
+input,
+select {
+    min-height: 46px;
+    padding: 12px 14px;
+    border: 1px solid #cbd5e1;
+    border-radius: 9px;
+    background: #fff;
+    color: #334155;
+    font-size: 14px;
+    outline: none;
+    transition: border-color 0.2s, box-shadow 0.2s;
+}
+
+input:focus,
+select:focus {
+    border-color: #2563eb;
+    box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.12);
 }
 
 .task-form input {
-    padding: 10px;
-    width: 300px;
-    border: 1px solid #ccc;
-    border-radius: 5px;
+    flex: 1;
+    min-width: 0;
+}
+
+button {
+    border: none;
+    border-radius: 9px;
+    padding: 12px 20px;
+    background: #2563eb;
+    color: white;
+    font-size: 14px;
+    font-weight: 600;
+    cursor: pointer;
+    transition: background 0.2s, transform 0.2s;
+}
+
+button:hover {
+    background: #1d4ed8;
+    transform: translateY(-1px);
 }
 
 #addTaskBtn {
-    padding: 10px 20px;
-    background-color: #2563eb;
-    color: white;
-    border: none;
-    border-radius: 5px;
-    cursor: pointer;
+    min-height: 46px;
 }
 
-#addTaskBtn:hover {
-    background-color: #1d4ed8;
-}
+/* =====================================
+   3. CATEGORIE, PRIORITE ET DATE
+===================================== */
 
 .task-options {
     display: flex;
-    justify-content: center;
-    gap: 10px;
+    gap: 12px;
     margin-bottom: 20px;
 }
+
 .task-options select,
 .task-options input {
-    padding: 10px;
-    border: 1px solid #ccc;
-    border-radius: 5px;
+    flex: 1;
+    min-width: 0;
 }
+
+/* =====================================
+   4. RECHERCHE ET FILTRE
+===================================== */
+
 .search-box {
-    display: flex;
-    justify-content: center;
-    margin-bottom: 25px;
+    margin-bottom: 15px;
 }
 
 .search-box input {
-    width: 400px;
-    padding: 10px;
-    border: 1px solid #ccc;
-    border-radius: 5px;
+    width: 100%;
 }
+
+.filter-box {
+    display: flex;
+    justify-content: flex-end;
+    margin-bottom: 20px;
+}
+
+#taskFilter {
+    min-width: 190px;
+    cursor: pointer;
+}
+
+/* =====================================
+   5. LISTE DES TACHES
+===================================== */
+
 .task-container {
-    max-width: 600px;
-    margin: 0 auto;
+    padding: 22px;
+    background: #fff;
+    border: 1px solid #e2e8f0;
+    border-radius: 14px;
+    box-shadow: 0 4px 15px rgba(15, 23, 42, 0.05);
 }
+
 #taskList {
     list-style: none;
 }
-.task-stats {
-    max-width: 600px;
-    margin: 30px auto;
-    padding: 15px;
-    background-color: white;
-    border-radius: 8px;
-    box-shadow: 0 2px 5px rgba(0, 0, 0, 0.1);
-}
-.task-stats p {
-    text-align: left;
-    color: #333;
-    margin-bottom: 10px;
-}
+
 #taskList li {
-    background-color: white;
-    padding: 12px;
-    margin-bottom: 10px;
-    border-radius: 5px;
     display: flex;
     justify-content: space-between;
     align-items: center;
+    flex-wrap: wrap;
+    gap: 12px;
+    padding: 17px;
+    margin-bottom: 12px;
+    background: #f8fafc;
+    border: 1px solid #e2e8f0;
+    border-radius: 10px;
+    transition: box-shadow 0.2s, border-color 0.2s;
 }
+
+#taskList li:last-child {
+    margin-bottom: 0;
+}
+
 #taskList li:hover {
-    background-color: #f9fafb;
+    border-color: #bfdbfe;
+    box-shadow: 0 3px 12px rgba(15, 23, 42, 0.06);
 }
-.completed {
+
+/* Informations de la tâche */
+
+#taskList li span {
+    overflow-wrap: anywhere;
+}
+
+/* Tâches terminées */
+
+#taskList li.completed {
+    background: #f0fdf4;
+    border-color: #bbf7d0;
+}
+
+#taskList li.completed span {
+    color: #64748b;
     text-decoration: line-through;
-    color: #888;
-    opacity: 0.7;
 }
+
+/* =====================================
+   6. BOUTONS DES TACHES
+===================================== */
+
 #taskList button {
-    padding: 6px 10px;
-    border: none;
-    border-radius: 5px;
-    cursor: pointer;
+    padding: 9px 13px;
     margin-left: 5px;
+    font-size: 13px;
 }
+
+#taskList .edit-btn {
+    background: #2563eb;
+}
+
+#taskList .edit-btn:hover {
+    background: #1d4ed8;
+}
+
+#taskList .delete-btn {
+    background: #dc2626;
+}
+
+#taskList .delete-btn:hover {
+    background: #b91c1c;
+}
+
+/* =====================================
+   7. STATISTIQUES
+===================================== */
+
+.task-stats {
+    display: flex;
+    justify-content: space-around;
+    align-items: center;
+    gap: 15px;
+    flex-wrap: wrap;
+    margin-top: 22px;
+    padding: 22px;
+    background: #fff;
+    border: 1px solid #e2e8f0;
+    border-radius: 14px;
+    box-shadow: 0 4px 15px rgba(15, 23, 42, 0.05);
+}
+
+.task-stats p {
+    margin: 0;
+    color: #475569;
+    font-size: 14px;
+    font-weight: 600;
+}
+
+.task-stats span {
+    color: #2563eb;
+    font-weight: 700;
+}
+
+/* =====================================
+   8. ADAPTATION AUX TELEPHONES
+===================================== */
+
+@media (max-width: 600px) {
+    body {
+        padding: 25px 14px;
+    }
+
+    h1 {
+        font-size: 26px;
+    }
+
+    .task-form,
+    .task-options {
+        flex-direction: column;
+    }
+
+    .task-form input,
+    .task-options select,
+    .task-options input,
+    #addTaskBtn {
+        width: 100%;
+    }
+
+    .filter-box {
+        justify-content: stretch;
+    }
+
+    #taskFilter {
+        width: 100%;
+    }
+
+    .task-container {
+        padding: 14px;
+    }
+
+    #taskList li {
+        flex-direction: column;
+        align-items: flex-start;
+    }
+
+    #taskList li button {
+        margin: 5px 5px 0 0;
+    }
+
+    .task-stats {
+        flex-direction: column;
+        align-items: flex-start;
+    }
+}
+/* =====================================
+   9. NOUVELLE PRESENTATION DES TACHES
+===================================== */
+
+.task-info {
+    display: flex;
+    flex-direction: column;
+    gap: 9px;
+    flex: 1;
+    min-width: 200px;
+}
+
+.task-title {
+    font-size: 16px;
+    font-weight: 700;
+    color: #1e293b;
+}
+
+.task-metadata {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+}
+
+.task-metadata span {
+    padding: 5px 9px;
+    border-radius: 6px;
+    background: #eff6ff;
+    color: #475569;
+    font-size: 12px;
+}
+
+.task-metadata .priority-basse {
+    background: #dcfce7;
+    color: #166534;
+}
+
+.task-metadata .priority-moyenne {
+    background: #fef3c7;
+    color: #92400e;
+}
+
+.task-metadata .priority-haute {
+    background: #fee2e2;
+    color: #991b1b;
+}
+
+.task-actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 7px;
+}
+
+.task-actions button {
+    margin: 0 !important;
+}
+
+.complete-btn {
+    background: #16a34a;
+}
+
+.complete-btn:hover {
+    background: #15803d;
+}
+
+.task-info,
+.task-actions {
+    min-width: 0;
+}
+
+#taskList .empty-message {
+    display: block;
+    text-align: center;
+    padding: 25px 15px;
+    color: #64748b;
+    background: #f8fafc;
+    border: 1px dashed #cbd5e1;
+    box-shadow: none;
+}
+
+@media (max-width: 600px) {
+    .task-info {
+        width: 100%;
+    }
+
+    .task-actions {
+        width: 100%;
+    }
+
+    .task-actions button {
+        flex: 1;
+    }
+}
+/* Espacement des informations */
+.task-metadata {
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 10px;
+}
+
+.task-metadata span {
+    display: inline-block;
+    margin: 0;
+}
+
+/* Alignement des boutons */
+.task-actions {
+    display: flex;
+    align-items: center;
+    flex-wrap: nowrap;
+    gap: 10px;
+    width: auto;
+}
+
+.task-actions button {
+    white-space: nowrap;
+    flex: 0 0 auto;
+}
+
+/* Couleurs des boutons */
+.complete-btn {
+    background-color: #64748b;
+    color: white;
+}
+
+.complete-btn:hover {
+    background-color: #475569;
+}
+
 .edit-btn {
     background-color: #2563eb;
     color: white;
 }
+
+.edit-btn:hover {
+    background-color: #1d4ed8;
+}
+
 .delete-btn {
     background-color: #dc2626;
     color: white;
 }
-.edit-btn:hover {
-    background-color: #1d4ed8;
-}
+
 .delete-btn:hover {
     background-color: #b91c1c;
+}
+/* Espacement vertical des informations */
+.task-info {
+    gap: 14px;
+}
+
+.task-metadata {
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 12px;
 }

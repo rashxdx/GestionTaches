@@ -1,0 +1,17 @@
+# Fichiers système
+.DS_Store
+Thumbs.db
+
+# Fichiers temporaires
+*.log
+*.tmp
+
+# Configuration locale
+.env
+.env.*
+
+# Éditeur
+.vscode/ 
+
+# Configuration de la base de données
+db.php

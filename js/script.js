@@ -1,157 +1,303 @@
+// =====================================
+// 1. RECUPERATION DES ELEMENTS HTML
+// =====================================
+
 const taskInput = document.getElementById('taskInput');
 const addTaskBtn = document.getElementById('addTaskBtn');
+
 const totalTasks = document.getElementById('totalTasks');
 const completedTasks = document.getElementById('completedTasks');
 const remainingTasks = document.getElementById('remainingTasks');
+
 const searchInput = document.getElementById('searchInput');
 const taskCategory = document.getElementById('taskCategory');
 const taskPriority = document.getElementById('taskPriority');
 const taskDate = document.getElementById('taskDate');
 const taskFilter = document.getElementById('taskFilter');
+const taskList = document.getElementById('taskList');
 
-function saveTasks() {
-    const tasks = document.getElementById('taskList').innerHTML;
-    localStorage.setItem('tasks', tasks);
-}
+let tasks = [];
 
-function loadTasks() {
-    const savedTasks = localStorage.getItem('tasks');
+// =====================================
+// 2. COMMUNICATION AVEC PHP
+// =====================================
 
-    if (savedTasks) {
-        const taskList = document.getElementById('taskList');
-        taskList.innerHTML = savedTasks;
+async function apiRequest(url, method = 'GET', data = null) {
+    const options = {
+        method,
+        headers: {}
+    };
 
-        const tasks = taskList.querySelectorAll('li');
-        tasks.forEach(function(taskItem) {
-            const buttons = taskItem.querySelectorAll('button');
-            const deleteBtn = buttons[0];
-            const editBtn = buttons[1];
-
-            deleteBtn.addEventListener('click', function(event) {
-                event.stopPropagation();
-                taskItem.remove();
-                updateStats();
-                saveTasks();
-            });
-
-            editBtn.addEventListener('click', function(event) {
-                event.stopPropagation();
-
-                const newText = prompt('Modifier votre tâche :', taskItem.firstChild.textContent);
-
-                if (newText !== null && newText.trim() !== '') {
-                    taskItem.firstChild.textContent = newText.trim();
-                    saveTasks();
-                }
-            });
-            taskItem.addEventListener('click', function() {
-                taskItem.classList.toggle('completed');
-                updateStats();
-                saveTasks();
-            });
-        });
+    if (data !== null) {
+        options.headers['Content-Type'] = 'application/json';
+        options.body = JSON.stringify(data);
     }
 
-    updateStats();
-    applyTaskFilter();
+    const response = await fetch(url, options);
+
+    let result;
+
+    try {
+        result = await response.json();
+    } catch {
+        throw new Error('Réponse invalide du serveur.');
+    }
+
+    if (!response.ok) {
+        throw new Error(result.message || 'Une erreur est survenue.');
+    }
+
+    return result;
 }
 
-function updateStats() {
-    const task = document.querySelectorAll('#taskList li');
+// =====================================
+// 3. CHARGEMENT DES TACHES
+// =====================================
 
-    const total = task.length;
-    const completed = document.querySelectorAll('#taskList li.completed').length;
+async function loadTasks() {
+    try {
+        tasks = await apiRequest('getTasks.php');
+        displayTasks();
+    } catch (error) {
+        alert('Impossible de charger les tâches : ' + error.message);
+    }
+}
+
+// =====================================
+// 4. AFFICHAGE DES TACHES
+// =====================================
+
+function displayTasks() {
+    taskList.innerHTML = '';
+
+    const searchText = searchInput.value.trim().toLowerCase();
+    const filterValue = taskFilter.value;
+
+    const filteredTasks = tasks.filter(function(task) {
+        const title = String(task.titre || '').toLowerCase();
+        const category = String(task.categorie || '').toLowerCase();
+        const priority = String(task.priorite || '').toLowerCase();
+
+        const matchesSearch =
+            title.includes(searchText) ||
+            category.includes(searchText) ||
+            priority.includes(searchText);
+
+        const isCompleted = Number(task.terminee) === 1;
+
+        const matchesFilter =
+            filterValue === 'all' ||
+            (filterValue === 'completed' && isCompleted) ||
+            (filterValue === 'pending' && !isCompleted);
+
+        return matchesSearch && matchesFilter;
+    });
+
+    if (filteredTasks.length === 0) {
+        const emptyMessage = document.createElement('li');
+        emptyMessage.className = 'empty-message';
+        emptyMessage.textContent = tasks.length === 0
+            ? 'Aucune tâche pour le moment. Ajoutez votre première tâche !'
+            : 'Aucune tâche ne correspond à votre recherche.';
+
+        taskList.appendChild(emptyMessage);
+        updateStats();
+        return;
+    }
+
+    filteredTasks.forEach(function(task) {
+        const taskItem = document.createElement('li');
+
+        const isCompleted = Number(task.terminee) === 1;
+
+        if (isCompleted) {
+            taskItem.classList.add('completed');
+        }
+
+        // Informations principales
+        const taskInfo = document.createElement('div');
+        taskInfo.className = 'task-info';
+
+        const title = document.createElement('span');
+        title.className = 'task-title';
+        title.textContent = task.titre;
+
+        const metadata = document.createElement('div');
+        metadata.className = 'task-metadata';
+
+        const category = document.createElement('span');
+        category.className = 'task-category';
+        category.textContent = 'Catégorie : ' + task.categorie;
+
+        const priority = document.createElement('span');
+        priority.className = 'task-priority priority-' + task.priorite;
+        priority.textContent = 'Priorité : ' + task.priorite;
+
+        const date = document.createElement('span');
+        date.className = 'task-date';
+
+        if (task.date_echeance) {
+            const dateParts = task.date_echeance.split('-');
+
+            date.textContent = dateParts.length === 3
+                ? 'Échéance : ' + dateParts[2] + '/' + dateParts[1] + '/' + dateParts[0]
+                : 'Échéance : ' + task.date_echeance;
+        } else {
+            date.textContent = 'Aucune date';
+        }
+
+        metadata.append(category, priority, date);
+        taskInfo.append(title, metadata);
+
+        // Boutons d'action
+        const actions = document.createElement('div');
+        actions.className = 'task-actions';
+
+        const completeBtn = document.createElement('button');
+        completeBtn.className = 'complete-btn';
+        completeBtn.textContent = isCompleted ? 'À refaire' : 'Terminer';
+
+        completeBtn.addEventListener('click', async function() {
+            try {
+                await apiRequest('updateTask.php', 'POST', {
+                    id: Number(task.id),
+                    titre: task.titre,
+                    categorie: task.categorie,
+                    priorite: task.priorite,
+                    date_echeance: task.date_echeance,
+                    terminee: isCompleted ? 0 : 1
+                });
+
+                await loadTasks();
+            } catch (error) {
+                alert(error.message);
+            }
+        });
+
+        const editBtn = document.createElement('button');
+        editBtn.className = 'edit-btn';
+        editBtn.textContent = 'Modifier';
+
+        editBtn.addEventListener('click', async function() {
+            const newText = prompt('Modifier votre tâche :', task.titre);
+
+            if (newText === null || newText.trim() === '') {
+                return;
+            }
+
+            try {
+                await apiRequest('updateTask.php', 'POST', {
+                    id: Number(task.id),
+                    titre: newText.trim(),
+                    categorie: task.categorie,
+                    priorite: task.priorite,
+                    date_echeance: task.date_echeance,
+                    terminee: Number(task.terminee)
+                });
+
+                await loadTasks();
+            } catch (error) {
+                alert(error.message);
+            }
+        });
+
+        const deleteBtn = document.createElement('button');
+        deleteBtn.className = 'delete-btn';
+        deleteBtn.textContent = 'Supprimer';
+
+        deleteBtn.addEventListener('click', async function() {
+            if (!confirm('Voulez-vous vraiment supprimer cette tâche ?')) {
+                return;
+            }
+
+            try {
+                await apiRequest('deleteTask.php', 'POST', {
+                    id: Number(task.id)
+                });
+
+                await loadTasks();
+            } catch (error) {
+                alert(error.message);
+            }
+        });
+
+        actions.append(completeBtn, editBtn, deleteBtn);
+        taskItem.append(taskInfo, actions);
+        taskList.appendChild(taskItem);
+    });
+
+    updateStats();
+}
+
+// =====================================
+// 5. MISE A JOUR DES STATISTIQUES
+// =====================================
+
+function updateStats() {
+    const total = tasks.length;
+
+    const completed = tasks.filter(function(task) {
+        return Number(task.terminee) === 1;
+    }).length;
+
     const remaining = total - completed;
 
     totalTasks.textContent = total;
     completedTasks.textContent = completed;
     remainingTasks.textContent = remaining;
-} 
-
-function applyTaskFilter() {
-    const filterValue = taskFilter.value;
-    const tasks = document.querySelectorAll('#taskList li');
-
-    tasks.forEach(function(task) {
-        if (filterValue === 'all') {
-            task.style.display = '';
-        } else if (filterValue === 'pending') {
-            task.style.display = task.classList.contains('completed') ? 'none' : '';
-        } else if (filterValue === 'completed') {
-            task.style.display = task.classList.contains('completed') ? '' : 'none';
-        }
-    });
 }
-taskFilter.addEventListener('change', applyTaskFilter);
 
-addTaskBtn.addEventListener('click', function() {
-    let taskText = taskInput.value.trim();
-    const categoryText = taskCategory.value;
-    const priorityText = taskPriority.value;
-    const dateText = taskDate.value;
-    if (taskText === '') {
+// =====================================
+// 6. AJOUT D'UNE TACHE
+// =====================================
+
+addTaskBtn.addEventListener('click', async function() {
+    const titre = taskInput.value.trim();
+    const categorie = taskCategory.value;
+    const priorite = taskPriority.value;
+    const date_echeance = taskDate.value;
+
+    if (titre === '') {
         alert('Veuillez saisir une tâche !');
         return;
     }
-    const taskItem = document.createElement('li');
-    taskItem.textContent = taskText;
-    taskItem.dataset.category = categoryText;
-    taskItem.dataset.priority = priorityText;
-    taskItem.dataset.date = dateText;
-    const categoryLabel = document.createElement('span');
-    categoryLabel.textContent = ' - ' + categoryText;
-    taskItem.appendChild(categoryLabel);
-    const priorityLabel = document.createElement('span');
-    priorityLabel.textContent = ' - ' + priorityText;
-    taskItem.appendChild(priorityLabel);
-    const dateLabel = document.createElement('span');
-    dateLabel.textContent = ' - ' + dateText;
-    taskItem.appendChild(dateLabel);
-    const deleteBtn = document.createElement('button');
-    const editBtn = document.createElement('button');
-    editBtn.textContent = 'Modifier';
-    editBtn.addEventListener('click', function(event) {
-        event.stopPropagation();
-    
-    const newText = prompt('Modifier votre tâche :', taskText);
 
-        if (newText !== null && newText.trim() !== '') {
-            taskText = newText.trim();
-            taskItem.firstChild.textContent = taskText;
-            saveTasks();
-        }
-    });
-    deleteBtn.textContent = 'Supprimer';
-    deleteBtn.addEventListener('click' , function(event) {
-        event.stopPropagation();
-        taskItem.remove();
-        updateStats();
-        saveTasks();
-    });
-    taskItem.appendChild(deleteBtn);
-    taskItem.appendChild(editBtn);
-    taskItem.addEventListener('click', function() {
-        taskItem.classList.toggle('completed');
-        updateStats();
-        saveTasks();
-    });
+    if (categorie === '') {
+        alert('Veuillez choisir une catégorie !');
+        return;
+    }
 
-    document.getElementById('taskList').appendChild(taskItem);
-    updateStats();
-    saveTasks();
+    if (date_echeance === '') {
+        alert('Veuillez choisir une date !');
+        return;
+    }
 
-    taskInput.value = '';
+    try {
+        await apiRequest('addTask.php', 'POST', {
+            titre,
+            categorie,
+            priorite,
+            date_echeance
+        });
+
+        taskInput.value = '';
+        taskDate.value = '';
+
+        await loadTasks();
+    } catch (error) {
+        alert(error.message);
+    }
 });
-searchInput.addEventListener('input', function() {
-    const searchText = searchInput.value.toLowerCase();
-    const tasks = document.querySelectorAll('#taskList li');
-    tasks.forEach(function(task) {
-        const taskText = task.firstChild.textContent.toLowerCase();
-        if (taskText.includes(searchText)) {
-            task.style.display = '';
-        } else {
-            task.style.display = 'none';
-        }
-    });
-}); 
+
+// =====================================
+// 7. RECHERCHE ET FILTRAGE
+// =====================================
+
+searchInput.addEventListener('input', displayTasks);
+taskFilter.addEventListener('change', displayTasks);
+
+// =====================================
+// 8. DEMARRAGE DE L'APPLICATION
+// =====================================
+
 loadTasks();
