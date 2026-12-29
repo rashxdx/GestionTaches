@@ -1,4 +1,5 @@
 <?php
+
 require_once 'db.php';
 
 header('Content-Type: application/json; charset=utf-8');
@@ -10,9 +11,19 @@ if ($_SERVER['REQUEST_METHOD'] !== 'GET') {
     exit;
 }
 
-// Récupérer les tâches
 try {
-    $sql = "SELECT * FROM taches ORDER BY id DESC";
+    // Récupérer toutes les tâches
+    $sql = "SELECT
+                id,
+                titre,
+                categorie,
+                priorite,
+                date_limite,
+                statut,
+                date_creation
+            FROM taches
+            ORDER BY id DESC";
+
     $stmt = $pdo->query($sql);
 
     $taches = $stmt->fetchAll(PDO::FETCH_ASSOC);
@@ -20,9 +31,11 @@ try {
     echo json_encode($taches);
 
 } catch (PDOException $e) {
+
     error_log("Erreur récupération des tâches : " . $e->getMessage());
 
     http_response_code(500);
-    echo json_encode(["message" => "Erreur lors de la récupération des tâches"]);
+    echo json_encode([
+        "message" => "Erreur lors de la récupération des tâches"
+    ]);
 }
-?>

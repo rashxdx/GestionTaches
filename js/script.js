@@ -19,7 +19,7 @@ const taskList = document.getElementById('taskList');
 let tasks = [];
 
 // =====================================
-// 2. COMMUNICATION AVEC PHP
+// 2. COMMUNICATION AVEC L'API PHP
 // =====================================
 
 async function apiRequest(url, method = 'GET', data = null) {
@@ -56,7 +56,7 @@ async function apiRequest(url, method = 'GET', data = null) {
 
 async function loadTasks() {
     try {
-        tasks = await apiRequest('getTasks.php');
+        tasks = await apiRequest('api/getTasks.php');
         displayTasks();
     } catch (error) {
         alert('Impossible de charger les tâches : ' + error.message);
@@ -83,7 +83,7 @@ function displayTasks() {
             category.includes(searchText) ||
             priority.includes(searchText);
 
-        const isCompleted = Number(task.terminee) === 1;
+        const isCompleted = Number(task.statut) === 1;
 
         const matchesFilter =
             filterValue === 'all' ||
@@ -96,6 +96,7 @@ function displayTasks() {
     if (filteredTasks.length === 0) {
         const emptyMessage = document.createElement('li');
         emptyMessage.className = 'empty-message';
+
         emptyMessage.textContent = tasks.length === 0
             ? 'Aucune tâche pour le moment. Ajoutez votre première tâche !'
             : 'Aucune tâche ne correspond à votre recherche.';
@@ -108,7 +109,7 @@ function displayTasks() {
     filteredTasks.forEach(function(task) {
         const taskItem = document.createElement('li');
 
-        const isCompleted = Number(task.terminee) === 1;
+        const isCompleted = Number(task.statut) === 1;
 
         if (isCompleted) {
             taskItem.classList.add('completed');
@@ -136,12 +137,12 @@ function displayTasks() {
         const date = document.createElement('span');
         date.className = 'task-date';
 
-        if (task.date_echeance) {
-            const dateParts = task.date_echeance.split('-');
+        if (task.date_limite) {
+            const dateParts = task.date_limite.split('-');
 
             date.textContent = dateParts.length === 3
                 ? 'Échéance : ' + dateParts[2] + '/' + dateParts[1] + '/' + dateParts[0]
-                : 'Échéance : ' + task.date_echeance;
+                : 'Échéance : ' + task.date_limite;
         } else {
             date.textContent = 'Aucune date';
         }
@@ -153,19 +154,20 @@ function displayTasks() {
         const actions = document.createElement('div');
         actions.className = 'task-actions';
 
+        // Terminer / À refaire
         const completeBtn = document.createElement('button');
         completeBtn.className = 'complete-btn';
         completeBtn.textContent = isCompleted ? 'À refaire' : 'Terminer';
 
         completeBtn.addEventListener('click', async function() {
             try {
-                await apiRequest('updateTask.php', 'POST', {
+                await apiRequest('api/updateTask.php', 'POST', {
                     id: Number(task.id),
                     titre: task.titre,
                     categorie: task.categorie,
                     priorite: task.priorite,
-                    date_echeance: task.date_echeance,
-                    terminee: isCompleted ? 0 : 1
+                    date_limite: task.date_limite,
+                    statut: isCompleted ? 0 : 1
                 });
 
                 await loadTasks();
@@ -174,6 +176,7 @@ function displayTasks() {
             }
         });
 
+        // Modifier
         const editBtn = document.createElement('button');
         editBtn.className = 'edit-btn';
         editBtn.textContent = 'Modifier';
@@ -186,13 +189,13 @@ function displayTasks() {
             }
 
             try {
-                await apiRequest('updateTask.php', 'POST', {
+                await apiRequest('api/updateTask.php', 'POST', {
                     id: Number(task.id),
                     titre: newText.trim(),
                     categorie: task.categorie,
                     priorite: task.priorite,
-                    date_echeance: task.date_echeance,
-                    terminee: Number(task.terminee)
+                    date_limite: task.date_limite,
+                    statut: Number(task.statut)
                 });
 
                 await loadTasks();
@@ -201,6 +204,7 @@ function displayTasks() {
             }
         });
 
+        // Supprimer
         const deleteBtn = document.createElement('button');
         deleteBtn.className = 'delete-btn';
         deleteBtn.textContent = 'Supprimer';
@@ -211,7 +215,7 @@ function displayTasks() {
             }
 
             try {
-                await apiRequest('deleteTask.php', 'POST', {
+                await apiRequest('api/deleteTask.php', 'POST', {
                     id: Number(task.id)
                 });
 
@@ -237,7 +241,7 @@ function updateStats() {
     const total = tasks.length;
 
     const completed = tasks.filter(function(task) {
-        return Number(task.terminee) === 1;
+        return Number(task.statut) === 1;
     }).length;
 
     const remaining = total - completed;
@@ -255,7 +259,7 @@ addTaskBtn.addEventListener('click', async function() {
     const titre = taskInput.value.trim();
     const categorie = taskCategory.value;
     const priorite = taskPriority.value;
-    const date_echeance = taskDate.value;
+    const date_limite = taskDate.value;
 
     if (titre === '') {
         alert('Veuillez saisir une tâche !');
@@ -267,17 +271,17 @@ addTaskBtn.addEventListener('click', async function() {
         return;
     }
 
-    if (date_echeance === '') {
+    if (date_limite === '') {
         alert('Veuillez choisir une date !');
         return;
     }
 
     try {
-        await apiRequest('addTask.php', 'POST', {
+        await apiRequest('api/addTask.php', 'POST', {
             titre,
             categorie,
             priorite,
-            date_echeance
+            date_limite
         });
 
         taskInput.value = '';

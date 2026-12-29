@@ -1,14 +1,17 @@
 <?php
+
 require_once 'db.php';
 
 header('Content-Type: application/json; charset=utf-8');
 
+// Vérifier la méthode de requête
 if ($_SERVER['REQUEST_METHOD'] !== 'POST') {
     http_response_code(405);
     echo json_encode(["message" => "Méthode non autorisée"]);
     exit;
 }
 
+// Récupérer les données
 $data = json_decode(file_get_contents("php://input"), true);
 
 if (!is_array($data)) {
@@ -17,30 +20,52 @@ if (!is_array($data)) {
     exit;
 }
 
-// Vérifier les types des données
+// Vérifier les champs et leurs types
 if (
-    !isset($data['id'], $data['titre'], $data['categorie'], $data['priorite'], $data['date_echeance'], $data['terminee']) ||
+    !isset(
+        $data['id'],
+        $data['titre'],
+        $data['categorie'],
+        $data['priorite'],
+        $data['date_limite'],
+        $data['statut']
+    ) ||
     !is_string($data['titre']) ||
     !is_string($data['categorie']) ||
     !is_string($data['priorite']) ||
-    !is_string($data['date_echeance'])
+    !is_string($data['date_limite'])
 ) {
     http_response_code(400);
     echo json_encode(["message" => "Données invalides"]);
     exit;
 }
 
+// Nettoyer les données
 $id = filter_var($data['id'], FILTER_VALIDATE_INT);
 $titre = trim($data['titre']);
 $categorie = trim($data['categorie']);
 $priorite = trim($data['priorite']);
-$date = $data['date_echeance'];
-$terminee = $data['terminee'];
+$dateLimite = $data['date_limite'];
+$statut = $data['statut'];
 
 // Vérifier les champs obligatoires
-if (!$id || $id <= 0 || $titre === '' || $categorie === '' || $priorite === '' || $date === '') {
+if (
+    !$id ||
+    $id <= 0 ||
+    $titre === '' ||
+    $categorie === '' ||
+    $priorite === '' ||
+    $dateLimite === ''
+) {
     http_response_code(400);
     echo json_encode(["message" => "Champs invalides"]);
+    exit;
+}
+
+// Vérifier la longueur du titre
+if (mb_strlen($titre) > 255) {
+    http_response_code(400);
+    echo json_encode(["message" => "Titre trop long"]);
     exit;
 }
 
@@ -62,40 +87,66 @@ if (!in_array($priorite, $prioritesAutorisees, true)) {
     exit;
 }
 
-// Vérifier la date
-$dateObjet = DateTime::createFromFormat('!Y-m-d', $date);
+// Vérifier le format de la date
+$dateObjet = DateTime::createFromFormat('!Y-m-d', $dateLimite);
 
-if (!$dateObjet || $dateObjet->format('Y-m-d') !== $date) {
+if (!$dateObjet || $dateObjet->format('Y-m-d') !== $dateLimite) {
     http_response_code(400);
     echo json_encode(["message" => "Date invalide"]);
     exit;
 }
 
 // Vérifier le statut
-if (!in_array($terminee, [0, 1, '0', '1', true, false], true)) {
+if (!in_array($statut, [0, 1, '0', '1', true, false], true)) {
     http_response_code(400);
     echo json_encode(["message" => "Statut invalide"]);
     exit;
 }
 
-$terminee = (int) $terminee;
+$statut = (int) $statut;
 
 // Modifier la tâche
 try {
     $sql = "UPDATE taches
-            SET titre = ?, categorie = ?, priorite = ?,
-                date_echeance = ?, terminee = ?
+            SET titre = ?,
+                categorie = ?,
+                priorite = ?,
+                date_limite = ?,
+                statut = ?
             WHERE id = ?";
 
     $stmt = $pdo->prepare($sql);
-    $stmt->execute([$titre, $categorie, $priorite, $date, $terminee, $id]);
 
-    echo json_encode(["message" => "Tâche modifiée avec succès"]);
+    $stmt->execute([
+        $titre,
+        $categorie,
+        $priorite,
+        $dateLimite,
+        $statut,
+        $id
+    ]);
+
+    if ($stmt->rowCount() === 0) {
+        $check = $pdo->prepare("SELECT id FROM taches WHERE id = ?");
+        $check->execute([$id]);
+
+        if (!$check->fetch()) {
+            http_response_code(404);
+            echo json_encode(["message" => "Tâche introuvable"]);
+            exit;
+        }
+    }
+
+    echo json_encode([
+        "message" => "Tâche modifiée avec succès"
+    ]);
 
 } catch (PDOException $e) {
+
     error_log("Erreur modification tâche : " . $e->getMessage());
 
     http_response_code(500);
-    echo json_encode(["message" => "Erreur lors de la modification de la tâche"]);
+    echo json_encode([
+        "message" => "Erreur lors de la modification de la tâche"
+    ]);
 }
-?>
